@@ -1,18 +1,24 @@
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
-
-const mediaItems = [
-  { title: "Udgam Event – IIT Guwahati", description: "Join Udgam at IIT Guwahati – a hub for innovation, creativity, and collaboration.", image: "/media/image copy 2.png" },
-  { title: "TechAlfa-Hackathon", description: "Participated in the TechAlfa Hackathon to enhance technical skills.", image: "/media/image copy 10.png" },
-  { title: "Project Expo Advantage Vidarbha", description: "Explored innovative projects, engaged in interactive tech sessions, and networked with fellow students and tech enthusiasts.", image: "/media/image copy 7.png" },
-  { title: "Enkryptia Hackathon", description: "Competed in coding challenges and collaborative projects to develop innovative tech solutions under time constraints.", image: "/media/image copy 9.png" },
-  { title: "Sava Satu Team", description: "Advantage Vidarbha – Presented innovative projects, collaborated with peers, and showcased teamwork at the college tech fest.", image: "/media/image copy 8.png" },
-  { title: "Met Minister Dr. Pankaj Bhoyar", description: "Advantage Vidarbha – Had the opportunity to meet and interact with Dr. Pankaj Bhoyar, gaining insights and inspiration during the Advantage Vidarbha event.", image: "/media/image copy 6.png" },
-];
+import { usePortfolio } from "@/hooks/usePortfolioData.tsx";
 
 const MediaGallery = () => {
+  const { data } = usePortfolio();
   const scrollRef = useRef(null);
+
+  const mediaItems = data.photographs.length > 0 ? data.photographs.map(p => ({
+    title: p.caption || "Photograph",
+    description: "",
+    image: p.url
+  })) : [
+    { title: "Udgam Event – IIT Guwahati", description: "Join Udgam at IIT Guwahati – a hub for innovation, creativity, and collaboration.", image: "/media/image copy 2.png" },
+    { title: "TechAlfa-Hackathon", description: "Participated in the TechAlfa Hackathon to enhance technical skills.", image: "/media/image copy 10.png" },
+    { title: "Project Expo Advantage Vidarbha", description: "Explored innovative projects, engaged in interactive tech sessions, and networked with fellow students and tech enthusiasts.", image: "/media/image copy 7.png" },
+    { title: "Enkryptia Hackathon", description: "Competed in coding challenges and collaborative projects to develop innovative tech solutions under time constraints.", image: "/media/image copy 9.png" },
+    { title: "Sava Satu Team", description: "Advantage Vidarbha – Presented innovative projects, collaborated with peers, and showcased teamwork at the college tech fest.", image: "/media/image copy 8.png" },
+    { title: "Met Minister Dr. Pankaj Bhoyar", description: "Advantage Vidarbha – Had the opportunity to meet and interact with Dr. Pankaj Bhoyar, gaining insights and inspiration during the Advantage Vidarbha event.", image: "/media/image copy 6.png" },
+  ];
 
   const scroll = (direction) => {
     if (scrollRef.current) {

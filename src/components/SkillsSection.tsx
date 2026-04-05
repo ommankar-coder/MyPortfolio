@@ -1,22 +1,16 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-
-const skills = [
-  { name: "C / C++", level: 85 },
-  { name: "Python", level: 75 },
-  { name: "Java", level: 70 },
-  { name: "JavaScript", level: 72 },
-  { name: "Data Structures & Algorithms", level: 80 },
-  { name: "Problem Solving", level: 85 },
-  { name: "HTML / CSS", level: 80 },
-  { name: "React", level: 65 },
-  { name: "Git & GitHub", level: 75 },
-  { name: "SQL / Databases", level: 68 },
-];
+import { usePortfolio } from "@/hooks/usePortfolioData.tsx";
 
 const SkillsSection = () => {
+  const { data } = usePortfolio();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
+
+  const skills = data.skills.map(skill => ({
+    name: skill,
+    level: 80 // Default level for now
+  }));
 
   return (
     <section id="skills" className="section-container" ref={ref}>

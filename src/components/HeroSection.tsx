@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowDown, Download, Github, Linkedin, Mail } from "lucide-react";
 import { useState, useEffect } from "react";
+import { usePortfolio } from "@/hooks/usePortfolioData.tsx";
 
 const roles = [
   "B.Tech CSE Student",
@@ -75,6 +76,7 @@ const Particle = ({ index }: { index: number }) => {
 };
 
 const HeroSection = () => {
+  const { data } = usePortfolio();
   const typedText = useTypingEffect(roles);
 
   return (
@@ -124,12 +126,12 @@ const HeroSection = () => {
             animate={{ opacity: 1, y: 0 }}
             className="text-5xl sm:text-6xl md:text-7xl font-bold mb-6"
           >
-            <span className="gradient-text">Om Mankar</span>
+            <span className="gradient-text">{data.hero.name}</span>
           </motion.h1>
 
           {/* Typing */}
           <div className="h-8 mb-8 flex items-center justify-center md:justify-start">
-            <span className="text-lg text-muted-foreground">{typedText}</span>
+            <span className="text-lg text-muted-foreground">{data.hero.title || typedText}</span>
 
             <motion.span
               className="inline-block w-0.5 h-5 bg-primary ml-1"
@@ -210,8 +212,8 @@ const HeroSection = () => {
 
             {/* Image */}
             <motion.img
-              src="/om.jpeg"
-              alt="Om Mankar"
+              src={data.hero.image || "/om.jpeg"}
+              alt={data.hero.name}
               className="relative w-72 h-72 md:w-80 md:h-80 object-cover rounded-full border-4 border-primary/40 shadow-xl transition-all duration-500"
               whileHover={{
                 rotate: 3,

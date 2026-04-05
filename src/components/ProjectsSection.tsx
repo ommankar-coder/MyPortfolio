@@ -1,39 +1,20 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { ExternalLink, Github, Folder } from "lucide-react";
-
-const projects = [
-  {
-    title: "Portfolio Website",
-    description: "A modern, animated portfolio built with React, Tailwind CSS, and Framer Motion.",
-    tech: ["React", "Tailwind CSS", "Framer Motion"],
-    github: "#",
-    live: "#",
-  },
-  {
-    title: "SEVA SATU",
-    description: "Seva Satu (Healthcare) is a platform that connects patients with doctors, online consultations, and medical resources, ensuring timely and accessible healthcare support for everyone.",
-    tech: ["Tailwind CSS", "React", "MongoDB","Node.js"],
-    github: "#",
-    live: "#",
-  },
-  {
-    title: "AI-Powered Secure File Encryption Decryption System",
-    description: "An advanced system that uses AI-driven algorithms to securely encrypt and decrypt files, ensuring data confidentiality, integrity, and protection against unauthorized access.",
-    tech: ["Python", "Flask", "HTML/CSS"],
-    github: "#",
-  },
-  {
-    title: "IoT-Based Smart Notice Board",
-    description: "An IoT-enabled smart notice board that displays real-time updates, notices, and announcements digitally, replacing traditional paper boards for efficient communication.",
-    tech: ["C++", "Raspberry Pi", "LED/LCD Display","HTML/CSS"],
-    github: "#",
-  },
-];
+import { usePortfolio } from "@/hooks/usePortfolioData.tsx";
 
 const ProjectsSection = () => {
+  const { data } = usePortfolio();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
+
+  const projects = data.projects.map(proj => ({
+    title: proj.title,
+    description: proj.desc,
+    tech: Array.isArray(proj.tech) ? proj.tech : proj.tech.split(",").map(s => s.trim()),
+    github: "#",
+    live: proj.link,
+  }));
 
   return (
     <section id="projects" className="section-container" ref={ref}>
