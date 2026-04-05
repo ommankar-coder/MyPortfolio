@@ -157,60 +157,92 @@ const Admin = () => {
       <div className="max-w-[1400px] mx-auto px-4 py-8 lg:px-12 flex flex-col gap-8">
         
         {/* Animated Header */}
-        <header className="flex flex-col md:flex-row justify-between items-start md:items-center p-6 rounded-3xl bg-white/[0.03] border border-white/5 backdrop-blur-xl shadow-2xl">
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }} 
+        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 sm:p-6 rounded-3xl bg-white/[0.03] border border-white/5 backdrop-blur-xl shadow-2xl gap-4">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="flex items-center gap-4"
+            className="flex items-center gap-3"
           >
-            <div className="p-3 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/20">
-              <LayoutDashboard className="text-white h-7 w-7" />
+            <div className="p-2.5 sm:p-3 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/20 shrink-0">
+              <LayoutDashboard className="text-white h-5 w-5 sm:h-7 sm:w-7" />
             </div>
             <div>
-              <h1 className="text-3xl font-black tracking-tight flex items-center gap-2">
-                Portfolio <span className="text-indigo-400">Control Center</span>
+              <h1 className="text-xl sm:text-3xl font-black tracking-tight">
+                Portfolio <span className="text-indigo-400">Admin</span>
               </h1>
-              <p className="text-slate-400 text-sm font-medium flex items-center gap-2">
-                <Sparkles size={14} className="text-indigo-400" /> Real-time preview & administration
+              <p className="text-slate-400 text-xs sm:text-sm font-medium hidden sm:flex items-center gap-2">
+                <Sparkles size={14} className="text-indigo-400" /> Real-time administration
               </p>
             </div>
           </motion.div>
-          
-          <motion.div 
-            initial={{ opacity: 0, x: 20 }} 
+
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="flex items-center gap-3 mt-4 md:mt-0"
+            className="flex items-center gap-2 w-full sm:w-auto"
           >
-            <Button 
-               variant="outline" 
-               className="rounded-xl border-white/10 bg-white/5 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/20 h-11 px-6 font-semibold"
-               onClick={() => setIsAuthenticated(false)}
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-xl border-white/10 bg-white/5 hover:bg-rose-500/10 hover:text-rose-400 h-10 w-10 shrink-0"
+              onClick={() => setIsAuthenticated(false)}
+              title="Sign Out"
             >
-               <LogOut className="mr-2 h-4 w-4" /> Sign Out
+              <LogOut className="h-4 w-4" />
             </Button>
-            <Button 
-              variant="outline" 
-              className="rounded-xl border-white/10 bg-white/5 hover:bg-white/10 h-11 px-6 font-semibold"
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-xl border-white/10 bg-white/5 hover:bg-white/10 h-10 w-10 shrink-0"
               onClick={() => navigate("/")}
+              title="Live Site"
             >
-              <Globe className="mr-2 h-4 w-4" /> Live Site
+              <Globe className="h-4 w-4" />
             </Button>
-            <Button 
-              className="rounded-xl bg-indigo-600 hover:bg-indigo-700 h-11 px-6 font-semibold shadow-xl shadow-indigo-600/20"
+            <Button
+              className="flex-1 sm:flex-none rounded-xl bg-indigo-600 hover:bg-indigo-700 h-10 px-4 font-semibold shadow-xl shadow-indigo-600/20 text-sm"
               onClick={() => handleSave("Universal Changes")}
               disabled={loading}
             >
-              {loading ? <div className="animate-spin mr-2 h-4 w-4 border-2 border-white border-t-transparent rounded-full" /> : <Save className="mr-2 h-4 w-4" />}
-              Update Global
+              {loading ? <div className="animate-spin mr-2 h-4 w-4 border-2 border-white border-t-transparent rounded-full" /> : <Save className="mr-1.5 h-4 w-4" />}
+              Save All
             </Button>
           </motion.div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-10">
-          
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-10">
+
           {/* Navigation Sidebar */}
           <aside className="lg:col-span-1 space-y-4">
-            <div className="p-2 rounded-3xl bg-white/[0.03] border border-white/5 backdrop-blur-xl h-fit sticky top-8">
+            {/* Mobile: horizontal scroll nav */}
+            <div className="lg:hidden flex gap-2 overflow-x-auto pb-2 scrollbar-none p-2 rounded-2xl bg-white/[0.03] border border-white/5">
+              {[
+                { id: 'hero', icon: UserIcon, label: 'Profile' },
+                { id: 'about', icon: Sparkles, label: 'Bio' },
+                { id: 'education', icon: GraduationCap, label: 'Education' },
+                { id: 'skills', icon: Code, label: 'Skills' },
+                { id: 'projects', icon: Briefcase, label: 'Projects' },
+                { id: 'hackathons', icon: Trophy, label: 'Events' },
+                { id: 'achievements', icon: Check, label: 'Awards' },
+                { id: 'media', icon: Camera, label: 'Media' },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`flex flex-col items-center gap-1 px-3 py-2 rounded-xl transition-all shrink-0 ${
+                    activeTab === item.id
+                    ? 'bg-indigo-600/20 text-indigo-400'
+                    : 'text-slate-500 hover:text-slate-300'
+                  }`}
+                >
+                  <item.icon size={18} />
+                  <span className="text-[9px] font-bold uppercase tracking-wider">{item.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Desktop: vertical sidebar */}
+            <div className="hidden lg:block p-2 rounded-3xl bg-white/[0.03] border border-white/5 backdrop-blur-xl h-fit sticky top-8">
               {[
                 { id: 'hero', icon: UserIcon, label: 'Profile Settings', desc: 'Hero section & ID' },
                 { id: 'about', icon: Sparkles, label: 'Bio & Experience', desc: 'About section data' },
@@ -242,7 +274,7 @@ const Admin = () => {
                 </button>
               ))}
             </div>
-            
+
             {/* Quick Status Card */}
             <div className="p-6 rounded-3xl bg-gradient-to-br from-indigo-600/20 to-purple-600/20 border border-white/5 backdrop-blur-xl">
               <h3 className="text-sm font-bold flex items-center gap-2 mb-4">
