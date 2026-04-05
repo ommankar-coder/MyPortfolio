@@ -86,6 +86,25 @@ I am a passionate Computer Science student focused on building real-world applic
 
 ---
 
+## 🔐 Admin Panel Access
+
+This portfolio includes a basic Admin Panel to manage and update content dynamically.
+
+### 🧑‍💼 Access Details
+
+- 🌐 URL: `/admin`
+- 🔑 Password: `admin123`
+
+### ⚙️ Features
+
+- Replace existing data with new content
+- Update project details
+- Modify portfolio information easily
+
+> ⚠️ Note: This is a basic implementation for demonstration purposes. In a production environment, secure authentication and authorization should be implemented.
+
+---
+
 ## 📬 Contact
 
 * 📧 Email: [mankarom74@gmail.com](mailto:mankarom74@gmail.com)
