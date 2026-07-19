@@ -131,6 +131,8 @@ const defaultData: PortfolioData = {
   ]
 };
 
+const API_URL = '/api/portfolio';
+
 interface PortfolioContextType {
   data: PortfolioData;
   updateData: (newData: PortfolioData) => void;
@@ -145,32 +147,40 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<PortfolioData>(defaultData);
 
   useEffect(() => {
-    const savedData = localStorage.getItem("portfolio_data");
-    if (savedData) {
-      try {
-        const parsed = JSON.parse(savedData);
-        // Deep merge logic simplified for this specific structure
-        setData({ ...defaultData, ...parsed });
-      } catch (e) {
-        console.error("Failed to parse portfolio data", e);
-      }
-    }
-
-    const handleStorageChange = () => {
-      const updatedData = localStorage.getItem("portfolio_data");
-      if (updatedData) {
-        setData(JSON.parse(updatedData));
-      }
-    };
-
-    window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
+    fetch(API_URL)
+      .then((res) => res.json())
+      .then((remote) => {
+        const merged: PortfolioData = {
+          ...defaultData,
+          ...remote,
+          hero: remote.hero || defaultData.hero,
+          about: {
+            bio: remote.about?.bio || defaultData.about.bio,
+            stats: remote.about?.stats?.length ? remote.about.stats : defaultData.about.stats,
+          },
+          education: remote.education?.length ? remote.education : defaultData.education,
+          skills: remote.skills?.length ? remote.skills : defaultData.skills,
+          projects: remote.projects?.length ? remote.projects : defaultData.projects,
+          hackathons: remote.hackathons?.length ? remote.hackathons : defaultData.hackathons,
+          achievements: remote.achievements?.length ? remote.achievements : defaultData.achievements,
+          photographs: remote.photographs?.length ? remote.photographs : defaultData.photographs,
+        };
+        setData(merged);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch portfolio from API, using defaults", err);
+      });
   }, []);
 
   const updateData = (newData: PortfolioData) => {
     setData(newData);
-    localStorage.setItem("portfolio_data", JSON.stringify(newData));
-    window.dispatchEvent(new Event("storage"));
+    fetch(API_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newData),
+    }).catch((err) => {
+      console.error("Failed to save portfolio to API", err);
+    });
   };
 
   return (
