@@ -11,7 +11,7 @@ const ProjectsSection = () => {
   const projects = data.projects.map(proj => ({
     title: proj.title,
     description: proj.desc,
-    tech: Array.isArray(proj.tech) ? proj.tech : proj.tech.split(",").map(s => s.trim()),
+    tech: Array.isArray(proj.tech) ? proj.tech : (proj.tech || "").split(",").map(s => s.trim()),
     github: "#",
     live: proj.link,
   }));

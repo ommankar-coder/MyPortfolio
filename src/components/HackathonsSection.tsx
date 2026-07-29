@@ -8,7 +8,7 @@ const HackathonsSection = () => {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
 
-  const getIcon = (type: string) => {
+  const getIcon = (type: string = "") => {
     switch (type.toLowerCase()) {
       case 'hackathon': return Trophy;
       case 'conference': return Users;
