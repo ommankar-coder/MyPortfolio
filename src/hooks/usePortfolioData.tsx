@@ -67,6 +67,8 @@ const PortfolioContext = createContext<PortfolioContextType>({
 });
 
 async function fetchPortfolioFromSupabase(): Promise<Partial<PortfolioData>> {
+  if (!supabase) return {};
+
   const [hero, about, stats, education, skills, projects, hackathons, achievements, photographs] = await Promise.all([
     supabase.from("hero").select("*").eq("id", 1).single(),
     supabase.from("about").select("*").eq("id", 1).single(),
@@ -123,6 +125,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
 
   const updateData = useCallback(async (newData: PortfolioData) => {
     setData(newData);
+    if (!supabase) return;
     try {
       await supabase.from("hero").upsert({ id: 1, name: newData.hero.name, title: newData.hero.title, image: newData.hero.image });
       await supabase.from("about").upsert({ id: 1, bio: newData.about.bio });
