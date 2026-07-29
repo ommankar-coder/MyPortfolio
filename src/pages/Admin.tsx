@@ -14,6 +14,7 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { useNavigate } from "react-router-dom";
 import { usePortfolio } from "@/hooks/usePortfolioData.tsx";
+import { supabase } from "@/lib/supabase";
 
 const Admin = () => {
   const { data: contextData, updateData } = usePortfolio();
@@ -22,23 +23,29 @@ const Admin = () => {
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("hero");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleLogin = (e: React.FormEvent) => {
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) setIsAuthenticated(true);
+    });
+  }, []);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === "admin123") { // Simple password as requested
-      setIsAuthenticated(true);
-      toast({
-        title: "Welcome back!",
-        description: "Authenticated successfully.",
-      });
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      toast({ title: "Access Denied", description: error.message, variant: "destructive" });
     } else {
-      toast({
-        title: "Access Denied",
-        description: "Invalid password.",
-        variant: "destructive",
-      });
+      setIsAuthenticated(true);
+      toast({ title: "Welcome back!", description: "Authenticated successfully." });
     }
+  };
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setIsAuthenticated(false);
   };
 
   const [portfolioData, setPortfolioData] = useState(contextData);
@@ -118,21 +125,31 @@ const Admin = () => {
               </div>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleLogin} className="space-y-6">
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1">Secure Key</Label>
-                  <Input 
-                    type="password" 
-                    placeholder="••••••••" 
-                    className="h-14 bg-white/5 border-white/10 rounded-2xl px-6 text-center text-2xl tracking-[0.3em] focus:ring-2 focus:ring-indigo-500/20"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                </div>
-                <Button className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-indigo-600/20">
-                  Unlock Console
-                </Button>
-              </form>
+                <form onSubmit={handleLogin} className="space-y-6">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1">Email</Label>
+                    <Input 
+                      type="email"
+                      placeholder="admin@portfolio.com"
+                      className="h-14 bg-white/5 border-white/10 rounded-2xl px-6 focus:ring-2 focus:ring-indigo-500/20"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1">Password</Label>
+                    <Input 
+                      type="password" 
+                      placeholder="••••••••" 
+                      className="h-14 bg-white/5 border-white/10 rounded-2xl px-6 text-2xl tracking-[0.3em] focus:ring-2 focus:ring-indigo-500/20"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </div>
+                  <Button className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-indigo-600/20">
+                    Unlock Console
+                  </Button>
+                </form>
             </CardContent>
             <CardFooter>
                <Button variant="link" className="w-full text-slate-500 hover:text-indigo-400 font-bold text-xs" onClick={() => navigate("/")}>
@@ -185,7 +202,7 @@ const Admin = () => {
               variant="outline"
               size="icon"
               className="rounded-xl border-white/10 bg-white/5 hover:bg-rose-500/10 hover:text-rose-400 h-10 w-10 shrink-0"
-              onClick={() => setIsAuthenticated(false)}
+              onClick={handleLogout}
               title="Sign Out"
             >
               <LogOut className="h-4 w-4" />
@@ -283,9 +300,9 @@ const Admin = () => {
               <div className="space-y-3">
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-400">Database</span>
-                  <span className="text-emerald-400 font-medium flex items-center gap-1">
-                    <div className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" /> Local Storage
-                  </span>
+                    <span className="text-emerald-400 font-medium flex items-center gap-1">
+                      <div className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" /> Supabase
+                    </span>
                 </div>
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-400">Total Entries</span>
@@ -324,15 +341,15 @@ const Admin = () => {
                           </div>
                           <label className="absolute -bottom-2 -right-2 p-2.5 bg-indigo-600 rounded-xl cursor-pointer shadow-xl hover:scale-110 transition-transform active:scale-95">
                             <Camera size={16} className="text-white" />
-                            <input type="file" className="hidden" accept="image/*" onChange={(e) => {
+                            <input type="file" className="hidden" accept="image/*" onChange={async (e) => {
                               const file = e.target.files?.[0];
-                              if(file) {
-                                const reader = new FileReader();
-                                reader.onloadend = () => {
-                                  setPortfolioData({ ...portfolioData, hero: { ...portfolioData.hero, image: reader.result as string }});
-                                };
-                                reader.readAsDataURL(file);
-                              }
+                              if (!file) return;
+                              const fileExt = file.name.split('.').pop();
+                              const fileName = `hero_${Date.now()}.${fileExt}`;
+                              const { error } = await supabase.storage.from('portfolio-images').upload(fileName, file);
+                              if (error) { console.error('Upload failed', error); return; }
+                              const { data: { publicUrl } } = supabase.storage.from('portfolio-images').getPublicUrl(fileName);
+                              setPortfolioData({ ...portfolioData, hero: { ...portfolioData.hero, image: publicUrl }});
                             }} />
                           </label>
                         </div>
@@ -705,18 +722,19 @@ const Admin = () => {
                           multiple 
                           className="hidden" 
                           accept="image/*" 
-                          onChange={(e) => {
+                          onChange={async (e) => {
                             const files = Array.from(e.target.files || []);
-                            files.forEach(file => {
-                              const reader = new FileReader();
-                              reader.onloadend = () => {
-                                setPortfolioData(prev => ({
-                                  ...prev,
-                                  photographs: [...prev.photographs, { url: reader.result as string, caption: file.name }] as any
-                                }));
-                              };
-                              reader.readAsDataURL(file);
-                            });
+                            for (const file of files) {
+                              const fileExt = file.name.split('.').pop();
+                              const fileName = `photo_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
+                              const { error } = await supabase.storage.from('portfolio-images').upload(fileName, file);
+                              if (error) { console.error('Upload failed', error); continue; }
+                              const { data: { publicUrl } } = supabase.storage.from('portfolio-images').getPublicUrl(fileName);
+                              setPortfolioData(prev => ({
+                                ...prev,
+                                photographs: [...prev.photographs, { url: publicUrl, caption: file.name }] as any
+                              }));
+                            }
                           }} 
                         />
                       </label>
