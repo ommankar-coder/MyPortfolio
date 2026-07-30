@@ -24,6 +24,88 @@
     content="B.Tech CSE Student, Full Stack Developer, DSA Problem Solver, and Hackathon Enthusiast." />
   <meta property="og:type" content="website" />
 
+  <!-- n8n Chat Widget -->
+  <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
+  <style>
+    :root {
+      --chat--color--primary: #00E5FF;
+      --chat--color--primary-shade-50: #00CCE6;
+      --chat--color--primary--shade-100: #00B3CC;
+      --chat--color--secondary: #9D4EDD;
+      --chat--color-secondary-shade-50: #8B3FCC;
+      --chat--color-white: #e6edf2;
+      --chat--color-light: #111418;
+      --chat--color-light-shade-50: #191e23;
+      --chat--color-light-shade-100: #23282e;
+      --chat--color-medium: #23282e;
+      --chat--color-dark: #e6edf2;
+      --chat--color-disabled: #23282e;
+      --chat--color-typing: #788a9e;
+
+      --chat--spacing: 1rem;
+      --chat--border-radius: 0.75rem;
+      --chat--font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+      --chat--window--width: 400px;
+      --chat--window--height: 600px;
+      --chat--window--border: 1px solid rgba(0, 229, 255, 0.15);
+      --chat--window--border-radius: 0.75rem;
+
+      --chat--header--background: linear-gradient(135deg, #00E5FF, #9D4EDD);
+      --chat--header--color: #080a0d;
+      --chat--header--padding: 1rem;
+      --chat--header--border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      --chat--heading--font-size: 1.25em;
+      --chat--subtitle--font-size: 0.875rem;
+      --chat--subtitle--line-height: 1.5;
+
+      --chat--message--font-size: 0.9375rem;
+      --chat--message--padding: 0.75rem 1rem;
+      --chat--message--border-radius: 0.75rem;
+      --chat--message-line-height: 1.6;
+      --chat--message--margin-bottom: 0.5rem;
+      --chat--message--bot--background: #111418;
+      --chat--message--bot--color: #e6edf2;
+      --chat--message--bot--border: 1px solid rgba(0, 229, 255, 0.1);
+      --chat--message--user--background: #00E5FF;
+      --chat--message--user--color: #080a0d;
+      --chat--message--user--border: none;
+      --chat--message--pre--background: rgba(0, 0, 0, 0.3);
+      --chat--messages-list--padding: 0.75rem;
+
+      --chat--toggle--size: 56px;
+      --chat--toggle--border-radius: 50%;
+      --chat--toggle--background: linear-gradient(135deg, #00E5FF, #9D4EDD);
+      --chat--toggle--hover--background: linear-gradient(135deg, #00CCE6, #8B3FCC);
+      --chat--toggle--active--background: linear-gradient(135deg, #00B3CC, #7A2EB8);
+      --chat--toggle--color: #080a0d;
+
+      --chat--textarea--height: 48px;
+      --chat--input--background: #111418;
+      --chat--input--text-color: #e6edf2;
+      --chat--input--border: 1px solid #23282e;
+      --chat--input--border-radius: 0.5rem;
+      --chat--input--border-active: 1px solid #00E5FF;
+      --chat--input--padding: 0.75rem;
+
+      --chat--input--send--button--background: transparent;
+      --chat--input--send--button--color: #00E5FF;
+      --chat--input--send--button--background-hover: rgba(0, 229, 255, 0.1);
+      --chat--input--send--button--color-hover: #00CCE6;
+
+      --chat--input--file--button--background: transparent;
+      --chat--input--file--button--color: #788a9e;
+      --chat--input--file--button--background-hover: rgba(120, 138, 158, 0.1);
+      --chat--input--file--button--color-hover: #9D4EDD;
+
+      --chat--body--background: #080a0d;
+      --chat--footer--background: #080a0d;
+      --chat--footer--color: #788a9e;
+
+      --chat--close--button--color-hover: #ff4444;
+    }
+  </style>
+
 </head>
 
 <body>
@@ -31,6 +113,29 @@
   <div id="root"></div>
 
   <script type="module" src="/src/main.tsx"></script>
+
+  <!-- n8n Chat Widget -->
+  <script type="module">
+    import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+    createChat({
+      webhookUrl: 'https://om-mankar-2007.app.n8n.cloud/webhook/f73fec06-545e-472a-9fcc-990f32a76361/chat',
+      showWelcomeScreen: true,
+      initialMessages: [
+        'Hey there! 👋 I\'m Om\'s AI assistant.',
+        'Ask me about his projects, skills, experience, or anything else!'
+      ],
+      i18n: {
+        en: {
+          title: 'Om\'s AI Assistant 🤖',
+          subtitle: 'Ask me anything about Om — projects, skills, experience & more.',
+          footer: '',
+          getStarted: 'Start Chatting',
+          inputPlaceholder: 'Type your message...',
+        },
+      },
+    });
+  </script>
 
 </body>
 
